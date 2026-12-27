@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CPM GOLD</title>
+<meta name="claude:search" content="CPM GOLD — фанатський маркетплейс для гравців Car Parking Multiplayer: оголошення про авто й вініли, аукціони, гараж, турніри, чат і профілі. Дизайн чорний із золотом.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#080808;--card:#151515;--line:#3a3220;--tx:#F5F5F5;--mu:#a8a294;--ac:#D4AF37;--warm:#F5D76E}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{margin:0 0 10px;font-family:Georgia,serif}
+input,textarea,select,button{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:#0a1a22;padding:9px 12px}
+input,textarea,select{width:100%;margin-bottom:8px}
+button{cursor:pointer}
+button.p{background:var(--ac);color:#04201a;border-color:var(--ac);font-weight:600}
+button.s{padding:4px 10px;font-size:13px}
+html{background:var(--bg)}
+.card{background:rgba(13,30,42,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div aria-hidden="true" style="position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 80% -5%,rgba(212,175,55,.22),transparent 70%),radial-gradient(700px 500px at -10% 60%,rgba(245,215,110,.10),transparent 70%),linear-gradient(180deg,#0b0b0b,#080808)"></div>
+<canvas id="snow" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+
+<style>
+header,main{max-width:900px;margin:0 auto;padding:12px 16px}
+.logo{font:700 22px Georgia,serif;letter-spacing:2px}.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+nav button[aria-selected=true]{border-color:var(--ac);color:var(--ac)}
+#online{color:var(--ac);font-weight:600}
+input[type=color]{height:42px;padding:4px}
+input[type=checkbox]{width:auto;margin:0}
+svg.car{width:100%;max-width:420px;display:block;margin:0 auto}
+.ava{width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--ac);background:#0a1a22 center/cover no-repeat;font-weight:700;flex:none}
+.ava.big{width:110px;height:110px;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+</style>
+<header>
+ <div class="row">
+  <div class="logo">♛ CPM <b>GOLD</b></div><div class="sp"></div>
+  <span id="online">● онлайн: …</span>
+  <button class="s" id="snowBtn">❄ Сніг</button>
+  <button class="ava" id="ava" type="button" aria-label="Мій профіль" hidden></button>
+ </div>
+ <nav id="nav" hidden></nav>
+ <div class="mu" id="status">Підключення…</div>
+ <div class="card" id="notice" hidden></div>
+</header>
+
+<style>
+#login{max-width:380px;margin:30px auto;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.disc{width:130px;height:130px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle,#07131a 0 4px,var(--c) 5px 24px,#000 25px,transparent 26px),repeating-radial-gradient(circle,#111 0 3px,#222 4px 5px)}
+#msgs{height:45vh;overflow:auto;margin-bottom:10px}
+.photo{display:block;width:100%;height:160px;object-fit:contain;background:#000;border-radius:10px;margin-bottom:10px}
+.m{margin-bottom:8px;overflow-wrap:anywhere}
+.line{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;overflow-wrap:anywhere}
+</style>
+<main>
+ <section class="card" id="login">
+  <h2>Вхід в акаунт</h2>
+  <p class="mu" id="passHint">Введіть нікнейм і пароль.</p>
+  <input id="nick" maxlength="24" placeholder="Ваш нікнейм">
+  <input id="pass" type="password" maxlength="64" placeholder="Пароль (від 4 символів)" autocomplete="off">
+  <button class="p" id="enter" disabled>Увійти</button>
+  <p class="mu" id="loginMsg"></p>
+  <button class="s" id="forgot" type="button" hidden>Забули пароль?</button>
+ </section>
+
+ <section data-tab="shop" hidden>
+  <form class="card" id="sell">
+   <h3>Продати</h3>
+   <input id="title" maxlength="80" placeholder="Назва (альбом, машина…)" required>
+   <input id="model" maxlength="60" placeholder="Модель авто">
+   <textarea id="desc" maxlength="300" placeholder="Опис"></textarea>
+   <input id="carColor" maxlength="30" placeholder="Колір">
+   <input id="speedMax" type="number" min="1" max="999" placeholder="Максимальна швидкість у грі, км/год">
+   <label class="mu"><input type="checkbox" id="tuned"> Є тюнінг</label>
+   <input id="sellGid" maxlength="20" placeholder="Ваш ігровий ID">
+   <input id="price" type="number" min="1" max="1000000" placeholder="Ціна, грн" required>
+   <select id="cat"><option>Вініл</option><option>Машини</option><option>Інше</option></select>
+   <input id="cond" maxlength="80" placeholder="Стан (нова, б/в, подряпини…)">
+   <label class="mu" for="photo">Фото (необов’язково, до 3)</label>
+   <input id="photo" type="file" accept="image/*" multiple>
+   <button class="p" id="sellBtn">Виставити на продаж</button>
+   <div class="mu" id="sellMsg"></div>
+  </form>
+  <p class="mu">Сайт приймає лише замовлення. Оплату й доставку покупець і продавець узгоджують самі; дані карток тут не вводьте.</p>
+  <div class="card"><h3>🛒 Кошик замовлень</h3><div id="cart"></div><input id="promo" maxlength="20" placeholder="Промокод (якщо є)" style="margin:8px 0 0"></div>
+  <div class="card">
+   <input id="q" placeholder="🔍 Пошук оголошень">
+   <div class="row">
+    <select id="fcat" class="sp" style="width:auto;margin:0"><option value="">Усі категорії</option><option>Вініл</option><option>Машини</option><option>Інше</option></select>
+    <select id="fsort" class="sp" style="width:auto;margin:0"><option value="new">Спочатку нові</option><option value="cheap">Спочатку дешеві</option><option value="dear">Спочатку дорогі</option></select>
+    <input id="fmax" class="sp" type="number" min="1" placeholder="Ціна до, грн" style="width:120px;margin:0">
+   </div>
+  </div>
+  <label class="mu"><input type="checkbox" id="onlyFav"> ❤ Тільки обране</label>
+  <div class="grid" id="items"></div>
+ </section>
+
+ <section data-tab="top" hidden>
+  <div class="card"><h2>Рейтинг гравців</h2><p class="mu">Багатство й бали водіння вносить адмін. Продавців сайт рахує за отриманими замовленнями.</p></div>
+  <div class="card"><h3>💰 Найбагатші гравці</h3><div id="topMoney"></div></div>
+  <div class="card"><h3>🏎 Найкращі водії</h3><div id="topDrive"></div></div>
+  <div class="card"><h3>🏪 Найкращі продавці</h3><div id="topSell"></div></div>
+ </section>
+
+ <section data-tab="cars" hidden>
+  <div class="card"><h3>💰 Калькулятор вартості авто</h3>
+   <label class="mu">Клас</label><select id="cClass"><option value="20000">Економ</option><option value="60000" selected>Середній</option><option value="150000">Спорткар</option><option value="500000">Суперкар</option></select>
+   <input id="cYear" type="number" min="1950" max="2027" placeholder="Рік випуску" value="2020">
+   <input id="cKm" type="number" min="0" placeholder="Пробіг, км" value="50000">
+   <label class="mu">Стан</label><select id="cState"><option value="1.1">Ідеальний</option><option value="1" selected>Добрий</option><option value="0.75">Потребує ремонту</option></select>
+   <h3 id="cOut"></h3><p class="mu">Орієнтовна ігрова оцінка, не ринкова ціна справжнього авто.</p></div>
+  <div class="card"><h3>🏎 Тюнінг для розгону до 500 км/год</h3><p class="mu">Тільки для ігрових машин. Базова швидкість 220 км/год.</p><div id="parts"></div><h3 id="speed"></h3></div>
+  <div class="card"><h3>🎨 Конструктор дизайну</h3><div id="preview"></div>
+   <div class="row"><label class="mu sp">Кузов<input id="dBody" type="color" value="#D4AF37"></label><label class="mu sp">Диски<input id="dRim" type="color" value="#cccccc"></label><label class="mu sp">Неон<input id="dNeon" type="color" value="#ff8a5c"></label></div>
+   <div class="row"><label><input id="dSpoil" type="checkbox" checked> Спойлер</label><label><input id="dStripe" type="checkbox"> Смуга</label><label><input id="dGlow" type="checkbox"> Увімкнути неон</label><span class="sp"></span><button class="p" type="button" id="dSave">Зберегти в галерею</button></div>
+   <div class="mu" id="dMsg"></div></div>
+ </section>
+
+ <section data-tab="gallery" hidden>
+  <form class="card" id="garageForm"><h3>📸 Додати свою машину</h3><input id="gName" maxlength="60" placeholder="Назва машини" required><input id="gFile" type="file" accept="image/*" required><button class="p" id="gBtn">Додати в галерею</button><div class="mu" id="gMsg"></div></form>
+  <div class="grid" id="gallery"></div>
+ </section>
+
+ <section data-tab="races" hidden>
+  <div class="card"><h2>🏆 Турніри та гонки</h2><div id="events"></div></div>
+ </section>
+
+ <section data-tab="news" hidden>
+  <div class="card"><h3>📢 Новини</h3><div id="newsList"></div></div>
+  <div class="card"><h3>🎁 Промокоди</h3><p class="mu">Введіть код у кошику на майданчику.</p><div id="promoList"></div></div>
+ </section>
+
+ <section data-tab="reviews" hidden>
+  <form class="card" id="revForm"><h3>⭐ Залишити відгук</h3><p class="mu">Відгук можна залишити людині, з якою у вас було замовлення.</p><select id="revTo"></select><select id="revStars"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><input id="revText" maxlength="200" placeholder="Ваш відгук" required><button class="p">Опублікувати</button><div class="mu" id="revMsg"></div></form>
+  <div class="card"><h3>Відгуки</h3><div id="revList"></div></div>
+ </section>
+
+ <section data-tab="donate" hidden>
+  <div class="card"><h2>👑 Магазин привілеїв</h2><p class="mu">Натисніть «Замовити» й домовтеся з адміном про оплату. Привілей з’явиться біля ніка, коли адмін підтвердить, що отримав гроші. Дані картки тут не вводьте.</p></div>
+  <div class="card payBox" hidden></div>
+  <div class="grid" id="ranks"></div>
+ </section>
+
+ <section data-tab="player" hidden>
+  <div class="card" id="pInfo"></div>
+  <div class="card"><h3>🚘 Гараж</h3><div class="grid" id="pGarage"></div></div>
+  <div class="card"><h3>⭐ Відгуки</h3><div id="pRevs"></div></div>
+ </section>
+
+ <section data-tab="chat" hidden>
+  <div class="card"><h3>Загальний чат</h3><div id="msgs"></div>
+   <form id="send" class="row"><input id="text" maxlength="300" placeholder="Повідомлення…" class="sp" style="width:auto;margin:0" required><button class="p">Надіслати</button></form>
+  </div>
+ </section>
+
+ <section data-tab="group" hidden>
+  <div class="card"><h3>Моя група</h3><div id="friends"></div></div>
+  <div class="card"><h3>Додати людей</h3><input id="find" placeholder="Пошук за ніком"><div id="people"></div></div>
+ </section>
+
+ <section data-tab="profile" hidden>
+  <form class="card" id="prof">
+   <h3>Мій профіль</h3>
+   <div class="ava big" id="avaBig"></div>
+   <label class="mu" for="avaFile">Поставити своє фото</label>
+   <input id="avaFile" type="file" accept="image/*">
+   <div class="mu" id="avaMsg"></div>
+   <input id="pnick" maxlength="24" placeholder="Нікнейм" required>
+   <input id="gid" maxlength="20" placeholder="ID у грі">
+   <input id="city" maxlength="40" placeholder="Місто">
+   <textarea id="about" maxlength="200" placeholder="Про себе, улюблена музика"></textarea>
+   <button class="p">Зберегти</button>
+   <button type="button" id="logout">🚪 Вийти з акаунта</button>
+  </form>
+  <div class="card"><h3>🚘 Мій гараж</h3><div class="grid" id="myGarage"></div></div>
+  <div class="card"><h3>⭐ Відгуки про мене</h3><div id="myRevs"></div></div>
+  <div class="card"><h3>📜 Історія торгівлі: мої покупки</h3><div id="bought"></div></div>
+  <div class="card"><h3>📜 Історія торгівлі: мої продажі</h3><div id="sold"></div></div>
+ </section>
+
+ <section data-tab="admin" hidden>
+  <form class="card" id="ann"><h3>Оголошення для всіх</h3><input id="annText" maxlength="200" placeholder="Текст (порожній — прибрати)"><button class="p">Опублікувати</button></form>
+  <form class="card" id="score"><h3>Рейтинг гравця</h3><select id="who"></select><input id="money" type="number" min="0" placeholder="Багатство, грн"><input id="drive" type="number" min="0" placeholder="Бали водіння"><button class="p">Зберегти рейтинг</button><div class="mu" id="scoreMsg"></div></form>
+  <form class="card" id="evForm"><h3>Новий турнір</h3><input id="evName" maxlength="80" placeholder="Назва гонки" required><input id="evDate" type="datetime-local" required><input id="evPrize" maxlength="60" placeholder="Приз"><button class="p">Створити</button></form>
+  <form class="card" id="newsForm"><h3>Додати новину</h3><textarea id="newsText" maxlength="300" placeholder="Текст новини" required></textarea><button class="p">Опублікувати</button></form>
+  <form class="card" id="promoForm"><h3>Додати промокод</h3><input id="pCode" maxlength="20" placeholder="Код" required><input id="pOff" type="number" min="1" max="90" placeholder="Знижка, %" required><button class="p">Додати</button></form>
+  <div class="card"><h3>👑 Заявки на привілеї</h3><p class="mu">Підтверджуйте лише після отримання оплати.</p><div id="rankReq"></div></div>
+  <div class="card"><h3>Користувачі</h3><p class="mu">«Приховати» прибирає товари й повідомлення людини з сайту. Окремі товари та повідомлення видаляються кнопкою ✕.</p><div id="users"></div></div>
+ </section>
+
+ <section data-tab="dev" hidden>
+  <form class="card" id="payForm"><h3>💳 Картка для оплати</h3><p class="mu">Її побачать усі, хто має доступ до сайту. Вписуйте лише номер: термін дії, CVV та PIN не потрібні нікому.</p><input id="cardNum" inputmode="numeric" maxlength="23" placeholder="Номер картки (16 цифр)" autocomplete="off"><input id="cardName" maxlength="40" placeholder="Банк або ім’я отримувача (необов’язково)"><button class="p">Зберегти</button><div class="mu" id="payMsg"></div></form>
+  <div class="card"><h3>Панель розробника</h3><div id="stats"></div></div>
+ </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls='s'){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+const arr=x=>Array.isArray(x)?x:[];
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+let db=null,me='local',isAdmin=false,isDev=false,inside=false,filled=false;
+let members={},chats={},mod={},peers=1;
+const mine=()=>members[me]||{};
+const RANKS={vip:['💎','VIP',200],adm:['🛡','Адмінка',300],zam:['⭐','Зам адміна',550]};
+const ranksOf=id=>arr(mod.ranks?.[id]).filter(r=>RANKS[r]);
+const nickOf=id=>ranksOf(id).map(r=>RANKS[r][0]).join('')+String(members[id]?.nick||'Хтось');
+const hidden=id=>arr(mod.banned).includes(id);
+
+/* storage */
+let queue=Promise.resolve(),pending=0;
+function save(path,obj){
+  const [c,id]=path.split('/');
+  if(c==='members')members[id]=obj;else if(c==='chat')chats[id]=obj;else mod=obj;
+  render();
+  if(!db){try{localStorage.setItem('kv',JSON.stringify({members,chats,mod}))}catch(e){}return}
+  pending++;
+  queue=queue.then(()=>db.doc(path).set(obj)).catch(()=>{$('status').textContent='⚠ Не вдалося зберегти: немає прав на запис або зв’язку.'}).finally(()=>pending--);
+}
+const saveMe=patch=>save('members/'+me,{...mine(),...patch});
+const saveMod=patch=>save('mod/state',{...mod,...patch});
+
+/* photos: shrunk in the browser, one document each */
+let photos={};
+const photoPath=(user,id)=>`photos/${user}/items/${id}`;
+function keepLocal(){if(!db)try{localStorage.setItem('kv-photos',JSON.stringify(photos))}catch(e){}}
+async function shrink(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  try{img.src=url;await img.decode();
+    const c=document.createElement('canvas'),g=c.getContext('2d');
+    for(let side=800;side>=300;side-=100){
+      const k=Math.min(1,side/Math.max(img.width,img.height));
+      c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+      g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      const src=c.toDataURL('image/jpeg',.7);if(src.length<90000)return src;
+    }
+    throw new Error('too big');
+  }finally{URL.revokeObjectURL(url)}
+}
+function picture(l){
+  const i=el('img',null,'photo'),key=l.seller+'/'+l.id;i.alt='Фото: '+l.title;
+  const ok=v=>typeof v==='string'&&v.startsWith('data:image/jpeg;base64,');
+  if(ok(photos[key]))i.src=photos[key];
+  else if(db&&!(key in photos)){photos[key]='';db.doc(photoPath(l.seller,l.id)).get().then(d=>{photos[key]=d.data()?.src||'';if(photos[key])render()}).catch(()=>{delete photos[key]})}
+  return i;
+}
+function dropPhoto(id){delete photos[me+'/'+id];keepLocal();if(db)db.doc(photoPath(me,id)).delete().catch(()=>{})}
+
+/* render */
+function fill(box,nodes,empty){box.replaceChildren(...(nodes.length?nodes:[el('div',empty,'mu')]))}
+function line(...n){const d=el('div',null,'line');d.append(...n);return d}
+/* private (by code) and scheduled listings stay out of everyone else's lists */
+const visible=(l,id)=>id===me||(!(l.publishAt>Date.now())&&(!l.priv||l.priv===window.openCodeValue));
+function listings(){return Object.entries(members).filter(([id])=>!hidden(id)).flatMap(([id,m])=>arr(m?.listings).filter(l=>visible(l,id)).map(l=>({...l,seller:id}))).filter(l=>!arr(mod.items).includes(l.seller+l.id)).map(l=>l.sale?.day===new Date().toLocaleDateString('sv-SE')&&l.sale.pct>0&&l.sale.pct<=90?{...l,base:l.price,price:Math.round(l.price*(100-l.sale.pct)/100)}:l)}
+function render(){
+  $('notice').hidden=!mod.notice;$('notice').textContent='📢 '+(mod.notice||'');
+
+  const all=listings(),q2=$('q').value.trim().toLowerCase(),max=+$('fmax').value,sort=$('fsort').value;
+  const found=all.filter(l=>[l.title,l.model,l.color].join(' ').toLowerCase().includes(q2)&&(!$('fcat').value||(l.cat||'Інше')===$('fcat').value)&&(!max||l.price<=max)&&(!$('onlyFav').checked||arr(mine().fav).includes(l.seller+l.id)))
+    .sort((a,b)=>sort==='cheap'?a.price-b.price:sort==='dear'?b.price-a.price:b.t-a.t);
+  const cart=arr(mine().cart),inCart=all.filter(l=>cart.includes(l.seller+l.id));
+  const code=$('promo').value.trim().toUpperCase(),off=arr(mod.promos).find(p=>p.code===code)?.off||0,cost=l=>Math.round((Number(l.price)||0)*(100-off)/100);
+  const rows=inCart.map(l=>line(el('span',`${l.title} — ${l.price} грн`),el('span',null,'sp'),btn('✕',()=>saveMe({cart:cart.filter(k=>k!==l.seller+l.id)}))));
+  if(inCart.length)rows.push(line(el('b','Разом: '+inCart.reduce((n,l)=>n+cost(l),0)+' грн'+(off?' (знижка '+off+'%)':'')),el('span',null,'sp'),
+    btn('Оформити замовлення',()=>saveMe({cart:[],orders:[...arr(mine().orders),...inCart.map(l=>({key:l.seller+l.id,seller:l.seller,title:l.title,price:cost(l),t:Date.now()}))]}),'p s')));
+  fill($('cart'),rows,'Кошик порожній.');
+  fill($('items'),found.map(l=>{
+    const c=el('div',null,'card'),d=el('div',null,'disc');
+    d.style.setProperty('--c',`hsl(${(Number(l.t)||0)%360} 70% 55%)`);
+    c.append(l.photo?picture(l):l.cat==='Машини'?car({body:'#D4AF37',rim:'#F5F5F5',spoil:!!l.tuned}):d,el('h3',l.title),el('div',(Number(l.price)||0)+' грн'),el('div',(l.cat||'Інше')+(l.cond?' · '+l.cond:'')+' · продає '+nickOf(l.seller),'mu'));
+    if(l.seller===me)c.append(btn('Зняти з продажу',()=>{dropPhoto(l.id);saveMe({listings:arr(mine().listings).filter(x=>x.id!==l.id)})}));
+    else{
+      const done=arr(mine().orders).some(o=>o.key===l.seller+l.id);
+      const key=l.seller+l.id,added=cart.includes(key);
+      const b=btn(done?'✓ Замовлено':added?'✓ У кошику':'🛒 У кошик',()=>saveMe({cart:[...cart,key]}),'p s');
+      b.disabled=done||added;c.append(b);
+    }
+    c.append(btn('🔍 Детальніше',()=>window.openItem?.(l.seller+l.id),'p s'));
+    const fk=l.seller+l.id,fav=arr(mine().fav);
+    c.append(btn(fav.includes(fk)?'❤ В обраному':'♡ В обране',()=>saveMe({fav:fav.includes(fk)?fav.filter(x=>x!==fk):[...fav,fk]})));
+    if(l.base)c.append(el('div','🔥 Знижка '+l.sale.pct+'%, було '+l.base+' грн','mu'));
+    if(isAdmin)c.append(btn('✕',()=>saveMod({items:[...arr(mod.items),l.seller+l.id]})));
+    return c;
+  }),all.length?'Нічого не знайдено.':'Оголошень ще немає. Додайте перше!');
+
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  const msgs=Object.entries(chats).filter(([id])=>!hidden(id)).flatMap(([id,c])=>arr(c?.msgs).map(m=>({...m,from:id}))).filter(m=>!arr(mod.msgs).includes(m.from+m.id)).sort((a,b)=>a.t-b.t);
+  fill(box,msgs.map(m=>{
+    const d=el('div',null,'m');
+    d.append(btn(nickOf(m.from),()=>openPlayer(m.from)),' ',el('span',m.text));
+    if(isAdmin)d.append(' ',btn('✕',()=>saveMod({msgs:[...arr(mod.msgs),m.from+m.id]})));
+    return d;
+  }),'Напишіть перше повідомлення.');
+  if(atEnd)box.scrollTop=box.scrollHeight;
+
+  const fr=arr(mine().friends);
+  fill($('friends'),fr.filter(id=>members[id]).map(id=>line(el('b',nickOf(id)),el('span',members[id].city||'','mu'),el('span',null,'sp'),btn('Прибрати',()=>saveMe({friends:fr.filter(x=>x!==id)})))),'У групі поки нікого.');
+  const q=$('find').value.toLowerCase();
+  fill($('people'),Object.keys(members).filter(id=>id!==me&&!fr.includes(id)&&!hidden(id)&&nickOf(id).toLowerCase().includes(q)).map(id=>line(el('b',nickOf(id)),el('span',members[id].about||'','mu'),el('span',null,'sp'),btn('+ Додати',()=>saveMe({friends:[...fr,id]})))),'Нікого додати. Запросіть друзів на сайт.');
+
+  fill($('bought'),arr(mine().orders).map(o=>line(el('span',`${day(o.t)}${o.title} — ${o.price} грн, продавець ${nickOf(o.seller)}`))),'Замовлень немає.');
+  fill($('sold'),Object.entries(members).flatMap(([id,m])=>arr(m?.orders).filter(o=>o.seller===me).map(o=>line(el('span',`${day(o.t)}${nickOf(id)} замовляє «${o.title}» — ${o.price} грн`)))),'Поки ніхто не замовляв.');
+
+  fill($('users'),Object.keys(members).map(id=>line(el('b',nickOf(id)),el('span',null,'sp'),id===me&&!hidden(id)?el('span','це ви','mu'):btn(hidden(id)?'Повернути':'Приховати',()=>saveMod({banned:hidden(id)?mod.banned.filter(x=>x!==id):[...arr(mod.banned),id]})))),'Ще нікого.');
+  fill($('stats'),[['Онлайн',peers],['Користувачів',Object.keys(members).length],['Товарів',listings().length],['Повідомлень',msgs.length],['База даних',db?'спільна':'лише цей браузер']].map(([k,v])=>line(el('span',k),el('span',null,'sp'),el('b',v))),'');
+  const ids=Object.keys(members).filter(id=>!hidden(id));
+  const board=(box,score,unit,empty)=>fill($(box),ids.map(id=>[id,Number(score(id))||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10)
+    .map(([id,v],i)=>line(el('b',['🥇','🥈','🥉'][i]||i+1+'.'),btn(nickOf(id),()=>openPlayer(id)),el('span',null,'sp'),el('b',v.toLocaleString('uk-UA')+' '+unit))),empty);
+  const sales={};Object.values(members).forEach(m=>arr(m?.orders).forEach(o=>sales[o.seller]=(sales[o.seller]||0)+1));
+  board('topMoney',id=>mod.scores?.[id]?.money,'грн','Адмін ще не вніс дані.');
+  board('topDrive',id=>mod.scores?.[id]?.drive,'балів','Адмін ще не вніс дані.');
+  board('topSell',id=>sales[id],'замовл.','Замовлень ще не було.');
+  const who=$('who'),keys=ids.join();
+  if(who.dataset.keys!==keys){const cur=who.value;who.dataset.keys=keys;who.replaceChildren(...ids.map(id=>{const o=el('option',nickOf(id));o.value=id;return o}));if(ids.includes(cur))who.value=cur;fillScore()}
+  renderExtra();setOnline();paintAva();
+}
+function fillScore(){const v=mod.scores?.[$('who').value]||{};$('money').value=v.money||'';$('drive').value=v.drive||''}
+function setOnline(){$('online').textContent=db?'● онлайн: '+peers:'● демо-режим'}
+
+/* navigation and login */
+function show(tab){
+  document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==tab);
+  [...$('nav').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  if(tab==='chat')$('msgs').scrollTop=$('msgs').scrollHeight;
+}
+/* password: only a salted hash is kept, in the viewer's private storage */
+let auth=null,busy=false,sureReset=false;
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPass(pass,salt){
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:150000},key,256));
+}
+async function storeAuth(v){
+  if(db)await db.doc(`data/users/${me}/auth`).set(v||{});else try{localStorage.setItem('kv-auth',JSON.stringify(v||{}))}catch(e){}
+  auth=v;passState();
+}
+function passState(){
+  $('passHint').textContent=auth?'Введіть свій пароль.':'Перший вхід: придумайте пароль. Не беріть той, що від пошти чи банку.';
+  $('forgot').hidden=!auth;
+}
+async function login(){
+  if(busy)return;
+  const nick=$('nick').value.trim()||mine().nick,pass=$('pass').value;
+  if(!nick){$('loginMsg').textContent='Спочатку введіть нікнейм.';return}
+  if(pass.length<4){$('loginMsg').textContent='Пароль має бути щонайменше 4 символи.';return}
+  busy=true;$('loginMsg').textContent='Перевіряю…';
+  try{
+    if(auth){if(await hashPass(pass,auth.salt)!==auth.hash){$('loginMsg').textContent='Неправильний пароль.';busy=false;return}}
+    else{const salt=hex(crypto.getRandomValues(new Uint8Array(16)));await storeAuth({salt,hash:await hashPass(pass,salt)})}
+    $('pass').value='';$('loginMsg').textContent='';enter('shop');
+  }catch(e){$('loginMsg').textContent='Не вдалося увійти. Спробуйте ще раз.'}
+  busy=false;
+}
+function enter(tab){
+  const nick=$('nick').value.trim()||mine().nick;
+  inside=true;saveMe({nick});
+  const tabs=[['shop','🏪 Майданчик'],['donate','👑 Донат'],['cars','🚗 Авто'],['gallery','📸 Галерея'],['top','🏆 Рейтинг'],['fun','🏆 Змагання'],['social','🤝 Гравці'],['custom','🛠 На замовлення'],['chat','💬 Чат'],['dm','✉️ Приватні'],['inbox','🔔 Сповіщення'],['news','📢 Новини'],['reviews','⭐ Відгуки']];
+  if(isAdmin||isDev)tabs.push(['group','👥 Група'],['admin','🛡 Адмін']);if(isDev)tabs.push(['dev','💻 Розробник']);
+  $('nav').replaceChildren(...tabs.map(([t,n])=>{const b=btn(n,()=>show(t),'');b.dataset.t=t;return b}));
+  $('nav').hidden=false;$('login').hidden=true;$('ava').hidden=false;
+  if(!filled){filled=true;$('pnick').value=nick;$('city').value=mine().city||'';$('gid').value=mine().gid||'';$('about').value=mine().about||''}
+  show(tab);
+}
+$('enter').onclick=login;
+$('forgot').onclick=async()=>{
+  if(!sureReset){sureReset=true;$('forgot').textContent='Натисніть ще раз, щоб скинути пароль';return}
+  sureReset=false;$('forgot').textContent='Забули пароль?';
+  try{await storeAuth(null);$('loginMsg').textContent='Пароль скинуто. Придумайте новий.'}catch(e){$('loginMsg').textContent='Не вдалося скинути пароль.'}
+};
+$('ava').onclick=()=>show('profile');
+$('logout').onclick=()=>{inside=false;filled=false;show('');$('nav').hidden=true;$('ava').hidden=true;$('login').hidden=false;$('loginMsg').textContent='Ви вийшли з акаунта.';$('nick').value=mine().nick||''};
+function paintAva(){
+  const src=mine().avatar,ok=typeof src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(src);
+  for(const a of [$('ava'),$('avaBig')]){a.style.backgroundImage=ok?`url("${src}")`:'';a.textContent=ok?'':String(mine().nick||'?').slice(0,1).toUpperCase()}
+}
+$('avaFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  try{img.src=url;await img.decode();
+    const c=document.createElement('canvas');c.width=c.height=160;
+    const side=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,160,160);
+    saveMe({avatar:c.toDataURL('image/jpeg',.8)});$('avaMsg').textContent='Фото оновлено.';
+  }catch(err){$('avaMsg').textContent='Не вдалося відкрити фото. Спробуйте JPG або PNG.'}
+  URL.revokeObjectURL(url);e.target.value=''};
+$('nick').onkeydown=$('pass').onkeydown=e=>{if(e.key==='Enter'&&!$('enter').disabled)login()};
+
+$('sell').onsubmit=async e=>{e.preventDefault();const form=e.target,title=$('title').value.trim(),price=Math.round(+$('price').value),cond=$('cond').value.trim(),cat=$('cat').value,files=[...$('photo').files].slice(0,3),file=files[0],more={model:$('model').value.trim(),desc:$('desc').value.trim(),color:$('carColor').value.trim(),speed:Math.min(999,Math.max(0,+$('speedMax').value||0)),tuned:$('tuned').checked,gid:$('sellGid').value.trim()||mine().gid||''};if(!title||!(price>0))return;
+  if(arr(mine().listings).length>=50){$('sellMsg').textContent='Не більше 50 оголошень. Зніміть старе.';return}
+  $('sellBtn').disabled=true;$('sellMsg').textContent=file?'Завантажую фото…':'';
+  const id=uidNew();
+  try{
+    if(file){const all=[];for(const f of files)all.push(await shrink(f));const src=all[0];if(db)await db.doc(photoPath(me,id)).set({src,more:all.slice(1)});photos[me+'/'+id]=src;keepLocal()}
+    saveMe({listings:[...arr(mine().listings),{id,title,price,cond,cat,...more,photo:!!file,t:Date.now()}]});form.reset();$('sellMsg').textContent='Виставлено.';
+  }catch(err){$('sellMsg').textContent='Не вдалося додати фото. Спробуйте інше (JPG або PNG).'}
+  $('sellBtn').disabled=false};
+$('send').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return;
+  save('chat/'+me,{msgs:[...arr(chats[me]?.msgs),{id:uidNew(),text,t:Date.now()}].slice(-50)});e.target.reset();$('msgs').scrollTop=1e9};
+$('prof').onsubmit=e=>{e.preventDefault();const nick=$('pnick').value.trim();if(nick)saveMe({nick,gid:$('gid').value.trim(),city:$('city').value.trim(),about:$('about').value.trim()});$('status').textContent='Профіль збережено.'};
+$('ann').onsubmit=e=>{e.preventDefault();saveMod({notice:$('annText').value.trim()})};
+$('promo').oninput=$('onlyFav').onchange=$('find').oninput=$('q').oninput=$('fmax').oninput=$('fcat').onchange=$('fsort').onchange=render;
+$('who').onchange=fillScore;
+$('score').onsubmit=e=>{e.preventDefault();const id=$('who').value;if(!id)return;
+  saveMod({scores:{...mod.scores,[id]:{money:Math.max(0,+$('money').value||0),drive:Math.max(0,+$('drive').value||0)}}});$('scoreMsg').textContent='Збережено.'};
+
+/* cars, gallery, races, news, reviews */
+const PARTS=[['Спортивний двигун',70,40000],['Турбіна',60,35000],['Спортивна коробка',35,20000],['Гоночні шини',25,12000],['Аеродинамічний обвіс',30,18000],['Полегшений кузов',25,22000],['Нітро',55,30000]];
+function tune(){
+  let v=220,cost=0;
+  $('parts').querySelectorAll('input').forEach((c,i)=>{if(c.checked){v+=PARTS[i][1];cost+=PARTS[i][2]}});
+  $('speed').textContent=`Швидкість: ${Math.min(v,500)} км/год · вартість ${cost.toLocaleString('uk-UA')} грн`+(v>=500?' 🚀 Є 500!':'');
+}
+$('parts').replaceChildren(...PARTS.map(([n,sp,pr])=>{const l=el('label',null,'line'),c=el('input');c.type='checkbox';c.onchange=tune;l.append(c,el('span',n),el('span',null,'sp'),el('span',`+${sp} км/год · ${pr} грн`,'mu'));return l}));
+tune();
+function price(){
+  const age=Math.min(40,Math.max(0,new Date().getFullYear()-(+$('cYear').value||2020))),km=Math.max(0,+$('cKm').value||0);
+  const v=+$('cClass').value*Math.pow(.93,age)*Math.max(.4,1-km/500000)*+$('cState').value;
+  $('cOut').textContent='≈ '+Math.round(v).toLocaleString('uk-UA')+' грн';
+}
+['cClass','cYear','cKm','cState'].forEach(i=>$(i).oninput=price);price();
+
+function car(d){
+  const NS='http://www.w3.org/2000/svg',col=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f,svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 300 130');svg.setAttribute('class','car');
+  const add=(tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.append(e)};
+  const body=col(d.body,'#37e0c0'),rim=col(d.rim,'#cccccc');
+  if(d.glow)add('ellipse',{cx:150,cy:112,rx:135,ry:12,fill:col(d.neon,'#ff8a5c'),opacity:.55});
+  if(d.spoil)add('path',{d:'M20 58 L18 38 L52 38 L52 45 L30 45 L34 60Z',fill:body});
+  add('path',{d:'M18 95 L20 62 Q60 55 80 52 Q110 24 160 26 Q195 28 222 56 Q275 62 284 78 L282 95Z',fill:body});
+  add('path',{d:'M92 52 Q115 33 148 34 L148 54Z M156 34 Q188 34 208 55 L156 54Z',fill:'#0a1a22'});
+  if(d.stripe)add('rect',{x:20,y:72,width:262,height:7,fill:'#ffffff',opacity:.85});
+  for(const x of [72,232]){add('circle',{cx:x,cy:96,r:22,fill:'#111'});add('circle',{cx:x,cy:96,r:12,fill:rim});add('circle',{cx:x,cy:96,r:3,fill:'#111'})}
+  return svg;
+}
+const design=()=>({body:$('dBody').value,rim:$('dRim').value,neon:$('dNeon').value,spoil:$('dSpoil').checked,stripe:$('dStripe').checked,glow:$('dGlow').checked});
+const paintCar=()=>$('preview').replaceChildren(car(design()));
+['dBody','dRim','dNeon','dSpoil','dStripe','dGlow'].forEach(i=>$(i).oninput=paintCar);paintCar();
+$('dSave').onclick=()=>{saveMe({design:design()});$('dMsg').textContent='Дизайн збережено, його видно в галереї.'};
+
+$('garageForm').onsubmit=async e=>{e.preventDefault();const form=e.target,name=$('gName').value.trim(),file=$('gFile').files[0];if(!name||!file)return;
+  if(arr(mine().garage).length>=10){$('gMsg').textContent='Не більше 10 фото. Видаліть старе.';return}
+  $('gBtn').disabled=true;$('gMsg').textContent='Завантажую…';
+  try{const id=uidNew(),src=await shrink(file);if(db)await db.doc(photoPath(me,id)).set({src});photos[me+'/'+id]=src;keepLocal();
+    saveMe({garage:[...arr(mine().garage),{id,name,t:Date.now()}]});form.reset();$('gMsg').textContent='Додано.'}
+  catch(err){$('gMsg').textContent='Не вдалося додати фото. Спробуйте JPG або PNG.'}
+  $('gBtn').disabled=false};
+
+$('evForm').onsubmit=e=>{e.preventDefault();saveMod({events:[...arr(mod.events),{id:uidNew(),name:$('evName').value.trim(),date:$('evDate').value,prize:$('evPrize').value.trim()}].slice(-30)});e.target.reset()};
+$('newsForm').onsubmit=e=>{e.preventDefault();saveMod({news:[{id:uidNew(),text:$('newsText').value.trim(),t:Date.now()},...arr(mod.news)].slice(0,30)});e.target.reset()};
+$('promoForm').onsubmit=e=>{e.preventDefault();const code=$('pCode').value.trim().toUpperCase(),off=Math.round(+$('pOff').value);if(!code||!(off>0&&off<=90))return;saveMod({promos:[...arr(mod.promos).filter(p=>p.code!==code),{code,off}]});e.target.reset()};
+const dealt=id=>arr(mine().orders).some(o=>o.seller===id)||arr(members[id]?.orders).some(o=>o.seller===me);
+$('revForm').onsubmit=e=>{e.preventDefault();const to=$('revTo').value,text=$('revText').value.trim();if(!to||!text){$('revMsg').textContent='Поки немає кому: спочатку потрібне замовлення.';return}
+  saveMe({reviews:[...arr(mine().reviews).filter(r=>r.to!==to),{to,text,stars:+$('revStars').value,t:Date.now()}]});$('revText').value='';$('revMsg').textContent='Відгук опубліковано.'};
+
+function setRank(id,r,on){
+  const rest=ranksOf(id).filter(x=>x!==r);
+  saveMod({ranks:{...mod.ranks,[id]:on?[...rest,r]:rest}});
+}
+function renderRanks(){
+  const want=arr(mine().want),have=ranksOf(me);
+  fill($('ranks'),Object.entries(RANKS).map(([k,[icon,name,cost]])=>{
+    const c=el('div',null,'card');c.append(el('h3',icon+' '+name),el('h2',cost+' грн'));
+    if(have.includes(k))c.append(el('div','✓ У вас є','mu'));
+    else if(want.includes(k))c.append(el('div','⏳ Заявку надіслано','mu'),btn('Скасувати',()=>saveMe({want:want.filter(x=>x!==k)})));
+    else c.append(btn('Замовити',()=>saveMe({want:[...want,k]}),'p'));
+    return c;
+  }),'');
+  const rows=[];
+  for(const [id,m] of Object.entries(members)){
+    for(const k of Object.keys(RANKS)){
+      const has=ranksOf(id).includes(k);
+      if(!has&&!arr(m?.want).includes(k))continue;
+      rows.push(line(el('b',nickOf(id)),el('span',`${RANKS[k][1]} — ${RANKS[k][2]} грн`),el('span',null,'sp'),has?btn('Забрати',()=>{setRank(id,k,false)}):btn('✓ Оплачено, видати',()=>setRank(id,k,true),'p s')));
+    }
+  }
+  fill($('rankReq'),rows,'Заявок немає.');
+}
+
+let pay={};
+const luhn=n=>/^\d{16}$/.test(n)&&[...n].reverse().reduce((t,c,i)=>{let d=+c*(i%2?2:1);return t+(d>9?d-9:d)},0)%10===0;
+function renderPay(){
+  const num=String(pay.number||''),ok=luhn(num),nice=num.replace(/(\d{4})(?=\d)/g,'$1 ');
+  document.querySelectorAll('.payBox').forEach(box=>{
+    box.hidden=!ok;if(!ok)return;
+    const msg=el('span',null,'mu');
+    box.replaceChildren(el('h3','💳 Оплата привілеїв на картку'),el('h2',nice),el('div',String(pay.name||''),'mu'),
+      btn('Скопіювати номер',()=>navigator.clipboard.writeText(num).then(()=>msg.textContent=' Скопійовано',()=>msg.textContent=' Виділіть номер і скопіюйте вручну')),msg);
+  });
+}
+function savePay(v){
+  pay=v;renderPay();
+  if(!db){try{localStorage.setItem('kv-pay',JSON.stringify(v))}catch(e){}$('payMsg').textContent='Збережено (демо).';return}
+  db.doc('pay/card').set(v).then(()=>$('payMsg').textContent='Збережено.',()=>$('payMsg').textContent='Не вдалося зберегти.');
+}
+$('payForm').onsubmit=e=>{e.preventDefault();const number=$('cardNum').value.replace(/[\s-]/g,'');
+  if(number&&!luhn(number)){$('payMsg').textContent='Перевірте номер: має бути 16 цифр без помилок.';return}
+  savePay({number,name:$('cardName').value.trim()});e.target.reset()};
+
+const day=t=>t?new Date(t).toLocaleDateString('uk-UA')+' · ':'';
+let viewing=null;
+function openPlayer(id){if(id===me){show('profile');return}viewing=id;window.viewingId=id;render();show('player')}
+function garageCards(id){
+  return arr(members[id]?.garage).filter(g=>!arr(mod.garage).includes(id+g.id)).map(g=>{const c=el('div',null,'card');c.append(picture({seller:id,id:g.id,title:g.name}),el('b',g.name));return c});
+}
+function reviewLines(id){
+  return Object.entries(members).filter(([from])=>!hidden(from)).flatMap(([from,m])=>arr(m?.reviews).filter(r=>r.to===id&&!arr(mod.revs).includes(from+r.t)).map(r=>line(el('b','★'.repeat(Math.min(5,Math.max(1,r.stars|0)))),el('span',nickOf(from)+': '+r.text))));
+}
+function renderProfiles(){
+  fill($('myGarage'),garageCards(me),'Гараж порожній. Додайте машину у вкладці «Галерея».');
+  fill($('myRevs'),reviewLines(me),'Відгуків поки немає.');
+  if(!viewing)return;
+  const m=members[viewing]||{},sales=Object.values(members).reduce((n,x)=>n+arr(x?.orders).filter(o=>o.seller===viewing).length,0);
+  $('pInfo').replaceChildren(el('h2',nickOf(viewing)),el('div','ID у грі: '+(m.gid||'не вказано')),el('div','Місто: '+(m.city||'не вказано')),el('div',String(m.about||''),'mu'),el('div','Отримано замовлень: '+sales,'mu'));
+  fill($('pGarage'),garageCards(viewing),'Гараж порожній.');
+  fill($('pRevs'),reviewLines(viewing),'Відгуків поки немає.');
+}
+
+function renderExtra(){
+  renderProfiles();
+  renderRanks();renderPay();
+  const people=Object.entries(members).filter(([id])=>!hidden(id));
+  const cards=[];
+  for(const [id,m] of people){
+    for(const g of arr(m?.garage)){const c=el('div',null,'card');c.append(picture({seller:id,id:g.id,title:g.name}),el('h3',g.name),el('div','Власник: '+nickOf(id),'mu'));
+      if(id===me||isAdmin)c.append(btn('✕ Видалити',()=>{if(id===me){dropPhoto(g.id);saveMe({garage:arr(mine().garage).filter(x=>x.id!==g.id)})}else saveMod({garage:[...arr(mod.garage),id+g.id]})}));
+      if(!arr(mod.garage).includes(id+g.id))cards.push(c)}
+    if(m?.design){const c=el('div',null,'card');c.append(car(m.design),el('div','Дизайн від '+nickOf(id),'mu'));cards.push(c)}
+  }
+  fill($('gallery'),cards,'Галерея порожня. Додайте свою машину!');
+
+  const joined=arr(mine().joined);
+  fill($('events'),arr(mod.events).map(v=>{
+    const who=people.filter(([,m])=>arr(m?.joined).includes(v.id)).map(([id])=>id),box=el('div',null,'card');
+    box.append(el('h3',v.name),el('div','📅 '+String(v.date).replace('T',' ')+(v.prize?' · приз: '+v.prize:'')),el('div','Учасники: '+(who.map(nickOf).join(', ')||'поки нікого'),'mu'));
+    if(v.winner)box.append(el('div','🥇 Переможець: '+nickOf(v.winner)));
+    else box.append(btn(joined.includes(v.id)?'Скасувати участь':'Взяти участь',()=>saveMe({joined:joined.includes(v.id)?joined.filter(x=>x!==v.id):[...joined,v.id]}),'p s'));
+    if(isAdmin){if(!v.winner)who.forEach(id=>box.append(' ',btn('Переміг '+nickOf(id),()=>saveMod({events:mod.events.map(x=>x.id===v.id?{...x,winner:id}:x)}))));box.append(' ',btn('✕',()=>saveMod({events:mod.events.filter(x=>x.id!==v.id)})))}
+    return box;
+  }),'Турнірів ще немає. Їх створює адмін.');
+
+  fill($('newsList'),arr(mod.news).map(n=>{const d=line(el('span',new Date(n.t).toLocaleDateString('uk-UA'),'mu'),el('span',n.text),el('span',null,'sp'));if(isAdmin)d.append(btn('✕',()=>saveMod({news:mod.news.filter(x=>x.id!==n.id)})));return d}),'Новин ще немає.');
+  fill($('promoList'),arr(mod.promos).map(p=>{const d=line(el('b',p.code),el('span','−'+p.off+'%'),el('span',null,'sp'));if(isAdmin)d.append(btn('✕',()=>saveMod({promos:mod.promos.filter(x=>x.code!==p.code)})));return d}),'Активних промокодів немає.');
+
+  const sel=$('revTo'),ids=people.map(([id])=>id).filter(id=>id!==me&&dealt(id)),keys=ids.join();
+  if(sel.dataset.keys!==keys){sel.dataset.keys=keys;sel.replaceChildren(...ids.map(id=>{const o=el('option',nickOf(id));o.value=id;return o}))}
+  const revs=people.flatMap(([from,m])=>arr(m?.reviews).map(r=>({...r,from}))).filter(r=>!arr(mod.revs).includes(r.from+r.t)).sort((a,b)=>b.t-a.t);
+  fill($('revList'),revs.map(r=>{const d=line(el('b','★'.repeat(Math.min(5,Math.max(1,r.stars|0)))),el('span',`${nickOf(r.from)} про ${nickOf(r.to)}: ${r.text}`),el('span',null,'sp'));if(isAdmin)d.append(btn('✕',()=>saveMod({revs:[...arr(mod.revs),r.from+r.t]})));return d}),'Відгуків ще немає.');
+}
+
+function ready(msg){
+  $('status').textContent=msg;
+  if(mine().nick)$('nick').value=mine().nick;
+  $('enter').disabled=false;passState();
+  render();
+}
+function demo(){
+  db=null;me='local';isAdmin=isDev=true;
+  try{const s=JSON.parse(localStorage.getItem('kv'))||{};members=s.members||{};chats=s.chats||{};mod=s.mod||{};photos=JSON.parse(localStorage.getItem('kv-photos'))||{}}catch(e){}
+  try{const a=JSON.parse(localStorage.getItem('kv-auth'));auth=a?.hash?a:null}catch(e){}
+  try{pay=JSON.parse(localStorage.getItem('kv-pay'))||{}}catch(e){}
+  ready('Демо-режим: дані зберігаються лише у цьому браузері.');
+}
+
+(async()=>{
+  const c=window.claude;
+  if(!c?.use)return demo();
+  try{
+    const [d,u,room]=await Promise.all([c.use('db'),c.use('user'),c.use('room')]);
+    const id=u&&await u.id();
+    if(!d||!id)return demo();
+    db=d;me=id;isAdmin=!!await u.canEdit();isDev=!!await u.isOwner();
+    const own=await db.doc('members/'+me).get();
+    if(own.exists)members[me]={...own.data()};
+    const ownChat=await db.doc('chat/'+me).get();
+    if(ownChat.exists)chats[me]={...ownChat.data()};
+    const a=(await db.doc(`data/users/${me}/auth`).get()).data();auth=a?.hash?{...a}:null;
+    const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(Object.fromEntries(s.docs.map(x=>[x.id,x.data()])));render()},()=>{$('status').textContent='⚠ Зв’язок із базою втрачено. Оновіть сторінку.'});
+    sub('members',v=>members={...v,...(members[me]&&(pending||!v[me])?{[me]:members[me]}:{})});
+    sub('chat',v=>chats={...v,...(chats[me]&&(pending||!v[me])?{[me]:chats[me]}:{})});
+    sub('mod',v=>mod={...(v.state||{})});
+    sub('pay',v=>pay={...(v.card||{})});
+    if(room){room.onPeers(ch=>{peers=new Set(ch.peers.filter(p=>p.kind==='viewer').map(p=>p.by||p.peer)).size||1;render()})}
+    ready('');
+  }catch(e){db=null;$('status').textContent='⚠ Не вдалося підключитися. Оновіть сторінку.'}
+})();
+
+/* snow */
+const cv=$('snow'),cx=cv.getContext('2d');
+let snowing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0005+Math.random()*.0012,p:Math.random()*6}));
+function frame(t){
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(snowing){cx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){f.y=(f.y+f.v*(f.r/2))%1;cx.beginPath();cx.arc(f.x*cv.width+Math.sin(t/900+f.p)*12,f.y*cv.height,f.r,0,7);cx.fill()}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('snowBtn').onclick=()=>snowing=!snowing;
+</script>
+<script src="extra.js"></script>
+<link rel="stylesheet" href="gold.css">
+<script src="gold.js"></script>
+<script src="more.js"></script>
+<script src="club.js"></script>
+<script src="pro.js"></script>
+</body>
+</html>
