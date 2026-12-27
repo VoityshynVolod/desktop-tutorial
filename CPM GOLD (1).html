@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>CPM GOLD</title>
+<meta name="claude:search" content="CPM GOLD — магазин привілеїв і вінілових платівок: можна замовити VIP чи адмінку, виставити вініл на продаж, купити платівку й написати в чат. Чорно-золотий дизайн зі снігом.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#080808;--line:#3a3220;--tx:#F5F5F5;--mu:#a8a294;--ac:#D4AF37}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{margin:0 0 10px}
+input,button,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);padding:9px 12px}
+input{width:100%;margin-bottom:8px}
+input[type=checkbox]{width:auto}
+button{cursor:pointer}
+button.s{padding:4px 10px;font-size:13px}
+header,main{margin:0 auto;padding:12px 16px}
+.card{border-radius:14px;padding:16px;margin-bottom:14px}
+.mu{color:var(--mu);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+[hidden]{display:none!important}
+.grid{display:grid;gap:14px}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.photo{width:100%;border-radius:10px;margin-bottom:10px;background:#000;display:block}
+.disc{width:150px;height:150px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle,#080808 0 4px,#D4AF37 5px 26px,#000 27px,transparent 28px),repeating-radial-gradient(circle,#111 0 3px,#242424 4px 5px)}
+.ava{width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--ac);background:#101010 center/cover no-repeat;font-weight:700;flex:none}
+.ava.big{width:110px;height:110px;font-size:40px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+#msgs{height:45vh;overflow:auto;margin-bottom:10px}
+#login{max-width:380px;margin:20px auto;text-align:center}
+body{font-family:"Segoe UI",system-ui,sans-serif}
+header,main{max-width:1100px}
+h1,h2,h3,.logo{font-family:Georgia,"Times New Roman",serif}
+.logo{font-size:26px;color:#F5F5F5}.logo b,#online{color:#D4AF37}
+.card{background:rgba(21,21,21,.72);border:1px solid rgba(212,175,55,.28);backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:border-color .25s,transform .25s}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.grid>.card:hover{transform:translateY(-4px);border-color:#D4AF37}
+input,textarea,select,button{background:#101010;border-color:#3a3220}
+input:focus,textarea:focus,select:focus{outline:1px solid #D4AF37}
+button{transition:transform .2s,box-shadow .2s,border-color .2s}
+button:hover:not(:disabled){border-color:#D4AF37;box-shadow:0 0 14px rgba(212,175,55,.35);transform:translateY(-1px)}
+button.p{background:linear-gradient(135deg,#F5D76E,#D4AF37 55%,#a8842a);color:#141000;border-color:#D4AF37}
+.photo{height:190px;object-fit:cover}
+main>section{animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#nav{flex-direction:column}
+#nav .row{gap:6px}
+#nav button[aria-selected=true]{background:#2a2310;color:#F5D76E;border-color:#D4AF37}
+.hero{text-align:center;padding:34px 16px;background:linear-gradient(160deg,rgba(212,175,55,.16),rgba(21,21,21,.75) 55%)}
+.hero h1{font-size:clamp(30px,7vw,58px);letter-spacing:3px;background:linear-gradient(90deg,#F5D76E,#D4AF37,#F5D76E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero svg{width:100%;max-width:640px}
+.price{font:700 22px Georgia,serif;color:#F5D76E}
+.head{margin:26px 0 12px}
+footer{text-align:center;color:#a8a294;border-top:1px solid #3a3220;padding:22px 0;margin-top:30px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.grid>.mu{grid-column:1/-1}
+/* page transitions */
+main>section{animation:in .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}}
+main>section:not([hidden])>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+main>section:not([hidden])>*:nth-child(2){animation-delay:.07s}
+main>section:not([hidden])>*:nth-child(3){animation-delay:.14s}
+main>section:not([hidden])>*:nth-child(n+4){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#sweep{position:fixed;top:0;left:0;height:3px;width:100%;z-index:20;pointer-events:none;background:linear-gradient(90deg,transparent,#F5D76E,#D4AF37,transparent);transform:translateX(-100%)}
+#sweep.go{animation:sweep .6s ease}
+@keyframes sweep{to{transform:translateX(100%)}}
+/* golden cursor */
+.spark{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;z-index:30;background:radial-gradient(circle,#fff6c9,#D4AF37 60%,transparent 70%);animation:spark .6s ease-out forwards}
+@keyframes spark{to{opacity:0;transform:translateY(14px) scale(.2)}}
+@media (pointer:fine){body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M3 2l7 19 3-8 8-3z' fill='%23D4AF37' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") 3 2,auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.spark{display:none}}
+#ava{order:9}
+
+#nav{flex-direction:row}
+#nav button{flex:1}
+</style>
+</head>
+<body>
+<canvas id="snow" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+<div aria-hidden="true" style="position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 80% -5%,rgba(212,175,55,.22),transparent 70%),#080808"></div>
+<header>
+ <div class="row"><div class="logo">♛ CPM <b>GOLD</b></div><div class="sp"></div>
+  <span id="online">● підключення…</span><button class="s" id="snowBtn" type="button">❄ Сніг</button><button class="ava" id="ava" type="button" aria-label="Мій профіль" hidden></button></div>
+ <nav id="nav" class="row" style="margin-top:10px">
+  <button type="button" data-t="vinyl">💿 Вініли</button><button type="button" data-t="ranks">👑 Привілеї</button><button type="button" data-t="chat">💬 Чат</button><button type="button" data-t="profile">👤 Кабінет</button><button type="button" data-t="admin" hidden>🛡 Адмін</button>
+ </nav>
+ <div class="mu" id="status"></div>
+</header>
+<main>
+ <section data-tab="login" class="card" id="login" hidden>
+  <h2>Вхід і реєстрація</h2><p class="mu" id="passHint">Введіть нікнейм і пароль.</p>
+  <input id="nick" maxlength="24" placeholder="Нікнейм"><input id="pass" type="password" maxlength="64" placeholder="Пароль (від 4 символів)" autocomplete="off">
+  <button class="p" id="enter" type="button" disabled>Увійти</button><p class="mu" id="loginMsg"></p><button class="s" id="forgot" type="button" hidden>Забули пароль?</button>
+ </section>
+
+ <section data-tab="vinyl">
+  <div class="card hero"><h1>ВІНІЛИ ТА ПРИВІЛЕЇ</h1><p class="mu">Купуйте й продавайте платівки, замовляйте VIP та адмінку</p></div>
+  <form class="card" id="sell"><h3>Продати вініл</h3><input id="title" maxlength="80" placeholder="Виконавець — альбом" required><input id="price" type="number" min="1" max="1000000" placeholder="Ціна, грн" required><input id="cond" maxlength="80" placeholder="Стан (новий, б/в…)"><label class="mu" for="photo">Фото платівки (необов’язково)</label><input id="photo" type="file" accept="image/*"><button class="p" id="sellBtn">Виставити на продаж</button><div class="mu" id="sellMsg"></div></form>
+  <input id="q" placeholder="🔍 Пошук платівок">
+  <div class="grid" id="items"></div>
+ </section>
+
+ <section data-tab="ranks" hidden>
+  <div class="card"><h2>👑 Привілеї</h2><p class="mu">Натисніть «Замовити» й оплатіть переказом. Привілей з’явиться біля ніка, коли адмін перевірить, що гроші надійшли. Дані своєї картки на сайті не вводьте.</p></div>
+  <div class="card" id="payBox" hidden></div>
+  <div class="grid" id="ranks"></div>
+ </section>
+
+ <section data-tab="chat" hidden><div class="card"><h3>Чат магазину</h3><div id="msgs"></div><form id="send" class="row"><input id="text" maxlength="300" placeholder="Повідомлення…" class="sp" style="width:auto;margin:0" required><button class="p">Надіслати</button></form></div></section>
+
+ <section data-tab="profile" hidden>
+  <form class="card" id="prof"><h3>Мій профіль</h3><div class="ava big" id="avaBig"></div><label class="mu" for="avaFile">Поставити своє фото</label><input id="avaFile" type="file" accept="image/*">
+   <input id="pnick" maxlength="24" placeholder="Нікнейм" required><input id="contact" maxlength="80" placeholder="Контакт для покупців (напр. Telegram)"><p class="mu">Покупці бачать контакт у своїх покупках. Він зберігається у спільній базі сайту, тому не пишіть тут адресу.</p>
+   <button class="p">Зберегти</button> <button type="button" id="logout">🚪 Вийти</button><div class="mu" id="profMsg"></div></form>
+  <div class="card"><h3>Мої покупки</h3><div id="bought"></div></div>
+  <div class="card"><h3>Мої продажі</h3><div id="sold"></div></div>
+ </section>
+
+ <section data-tab="admin" hidden>
+  <div class="card"><h3>👑 Заявки на привілеї</h3><p class="mu">Видавайте лише після того, як побачили гроші у своєму банку.</p><div id="rankReq"></div></div>
+  <form class="card" id="payForm" hidden><h3>💳 Картка для оплати</h3><p class="mu">Її бачать усі відвідувачі. Тільки номер: без CVV, терміну дії та PIN.</p><input id="cardNum" inputmode="numeric" maxlength="23" placeholder="Номер картки (16 цифр)" autocomplete="off"><input id="cardName" maxlength="40" placeholder="Банк або ім’я отримувача"><button class="p">Зберегти</button><div class="mu" id="payMsg"></div></form>
+  <div class="card"><h3>Користувачі</h3><div id="users"></div></div>
+ </section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls='s'){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+const arr=x=>Array.isArray(x)?x:[];
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const RANKS={vip:['💎','VIP',200],adm:['🛡','Адмінка',300],zam:['⭐','Зам адміна',550]};
+
+let db=null,me=null,isAdmin=false,isDev=false,inside=false,auth=null,down=false,peers=1,current='vinyl',pending=0,queue=Promise.resolve();
+let members={},chats={},mod={},pay={},photos={};
+const mine=()=>members[me]||{};
+const ranksOf=id=>arr(mod.ranks?.[id]).filter(r=>RANKS[r]);
+const nickOf=id=>ranksOf(id).map(r=>RANKS[r][0]).join('')+String(members[id]?.nick||'Хтось');
+const hidden=id=>arr(mod.banned).includes(id);
+
+function write(path,obj){
+  pending++;queue=queue.then(()=>db.doc(path).set(obj)).catch(()=>{$('status').textContent='⚠ Не вдалося зберегти: немає прав на запис або зв’язку.'}).finally(()=>pending--);
+}
+const saveMe=patch=>{members[me]={...mine(),...patch};write('members/'+me,members[me]);render()};
+const saveMod=patch=>{mod={...mod,...patch};write('mod/state',mod);render()};
+
+function fill(box,nodes,empty){box.replaceChildren(...(nodes.length?nodes:[el('div',empty,'mu')]))}
+function line(...n){const d=el('div',null,'line');d.append(...n);return d}
+
+/* navigation: guests may browse, actions need a login */
+function show(tab){
+  if(!inside&&(tab==='chat'||tab==='profile'||tab==='admin'))tab='login';
+  current=tab;
+  document.querySelectorAll('[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==tab);
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  if(tab==='chat')$('msgs').scrollTop=$('msgs').scrollHeight;
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('ava').onclick=()=>show('profile');
+const need=fn=>()=>inside?fn():show('login');
+
+/* login: nickname plus a password kept only as a salted hash in private storage */
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPass(pass,salt){
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:150000},key,256));
+}
+function passState(){$('passHint').textContent=auth?'Введіть свій пароль.':'Перший вхід: придумайте пароль. Не беріть той, що від пошти чи банку.';$('forgot').hidden=!auth}
+let busy=false,sure=false;
+async function login(){
+  const nick=$('nick').value.trim()||mine().nick,pass=$('pass').value,say=t=>$('loginMsg').textContent=t;
+  if(busy||!db)return;
+  if(!nick)return say('Введіть нікнейм.');
+  if(pass.length<4)return say('Пароль має бути щонайменше 4 символи.');
+  busy=true;say('Перевіряю…');
+  try{
+    if(auth){if(await hashPass(pass,auth.salt)!==auth.hash){busy=false;return say('Неправильний пароль.')}}
+    else{const salt=hex(crypto.getRandomValues(new Uint8Array(16))),v={salt,hash:await hashPass(pass,salt)};await db.doc(`data/users/${me}/auth`).set(v);auth=v;passState()}
+    inside=true;$('pass').value='';say('');saveMe({nick});
+    $('ava').hidden=false;document.querySelector('[data-t=admin]').hidden=!isAdmin;$('payForm').hidden=!isDev;
+    $('pnick').value=nick;$('contact').value=mine().contact||'';show('vinyl');
+  }catch(e){say('Не вдалося увійти. Спробуйте ще раз.')}
+  busy=false;
+}
+$('enter').onclick=login;
+$('nick').onkeydown=$('pass').onkeydown=e=>{if(e.key==='Enter')login()};
+$('forgot').onclick=async()=>{
+  if(!sure){sure=true;$('forgot').textContent='Натисніть ще раз, щоб скинути пароль';return}
+  sure=false;$('forgot').textContent='Забули пароль?';
+  try{await db.doc(`data/users/${me}/auth`).set({});auth=null;passState();$('loginMsg').textContent='Пароль скинуто. Придумайте новий.'}catch(e){$('loginMsg').textContent='Не вдалося скинути пароль.'}
+};
+$('logout').onclick=()=>{inside=false;$('ava').hidden=true;document.querySelector('[data-t=admin]').hidden=true;show('login');$('loginMsg').textContent='Ви вийшли.';render()};
+
+/* pictures */
+async function shrink(file,side,square){
+  const url=URL.createObjectURL(file),img=new Image();
+  try{img.src=url;await img.decode();const c=document.createElement('canvas'),g=c.getContext('2d');
+    for(;side>=80;side-=80){
+      if(square){const s=Math.min(img.width,img.height);c.width=c.height=side;g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,side,side)}
+      else{const k=Math.min(1,side/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));g.drawImage(img,0,0,c.width,c.height)}
+      const src=c.toDataURL('image/jpeg',.7);if(src.length<90000)return src}
+    throw new Error('too big');
+  }finally{URL.revokeObjectURL(url)}
+}
+const isJpeg=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+const photoPath=(u,id)=>`photos/${u}/items/${id}`;
+function picture(l){
+  const i=el('img',null,'photo'),k=l.seller+'/'+l.id;i.alt='Фото: '+l.title;
+  if(isJpeg(photos[k]))i.src=photos[k];
+  else if(!(k in photos)){photos[k]='';db.doc(photoPath(l.seller,l.id)).get().then(d=>{photos[k]=d.data()?.src||'';if(photos[k])render()}).catch(()=>delete photos[k])}
+  return i;
+}
+$('avaFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{saveMe({avatar:await shrink(f,160,true)})}catch(err){$('profMsg').textContent='Не вдалося відкрити фото.'}};
+
+/* selling and buying */
+$('sell').onsubmit=async e=>{e.preventDefault();if(!inside)return show('login');
+  const form=e.target,title=$('title').value.trim(),price=Math.round(+$('price').value),cond=$('cond').value.trim(),file=$('photo').files[0];if(!title||!(price>0))return;
+  if(arr(mine().listings).length>=50){$('sellMsg').textContent='Не більше 50 оголошень.';return}
+  $('sellBtn').disabled=true;const id=uidNew();
+  try{if(file){const src=await shrink(file,800);await db.doc(photoPath(me,id)).set({src});photos[me+'/'+id]=src}
+    saveMe({listings:[...arr(mine().listings),{id,title,price,cond,cat:'Вініл',photo:!!file,t:Date.now()}]});form.reset();$('sellMsg').textContent='Виставлено.'}
+  catch(err){$('sellMsg').textContent='Не вдалося додати фото. Спробуйте JPG або PNG.'}
+  $('sellBtn').disabled=false};
+const listings=()=>Object.entries(members).filter(([id])=>!hidden(id)).flatMap(([id,m])=>arr(m?.listings).filter(l=>(!l.cat||l.cat==='Вініл')&&!l.priv&&!(l.publishAt>Date.now())).map(l=>({...l,seller:id}))).filter(l=>!arr(mod.items).includes(l.seller+l.id));
+$('send').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text||!inside)return;
+  chats[me]={msgs:[...arr(chats[me]?.msgs),{id:uidNew(),text,t:Date.now()}].slice(-50)};write('chat/'+me,chats[me]);$('text').value='';render();$('msgs').scrollTop=$('msgs').scrollHeight};
+$('prof').onsubmit=e=>{e.preventDefault();const nick=$('pnick').value.trim();if(nick){saveMe({nick,contact:$('contact').value.trim()});$('profMsg').textContent='Збережено.'}};
+$('q').oninput=()=>render();
+
+/* payment card: only the owner can change it */
+const luhn=n=>/^\d{16}$/.test(n)&&[...n].reverse().reduce((t,c,i)=>{const d=+c*(i%2?2:1);return t+(d>9?d-9:d)},0)%10===0;
+$('payForm').onsubmit=e=>{e.preventDefault();const number=$('cardNum').value.replace(/[\s-]/g,'');
+  if(number&&!luhn(number)){$('payMsg').textContent='Перевірте номер картки.';return}
+  pay={number,name:$('cardName').value.trim()};db.doc('pay/card').set(pay).then(()=>$('payMsg').textContent='Збережено.',()=>$('payMsg').textContent='Не вдалося зберегти.');e.target.reset();render()};
+
+function setOnline(){$('online').textContent=db?'● онлайн: '+peers:down?'● немає зв’язку':'● підключення…'}
+function render(){
+  setOnline();
+  const q=$('q').value.trim().toLowerCase(),all=listings(),orders=arr(mine().orders);
+  fill($('items'),all.filter(l=>String(l.title).toLowerCase().includes(q)).sort((a,b)=>b.t-a.t).map(l=>{
+    const c=el('div',null,'card'),key=l.seller+l.id;
+    c.append(l.photo?picture(l):el('div',null,'disc'),el('h3',l.title),el('div',(Number(l.price)||0)+' грн','price'),el('div',(l.cond?l.cond+' · ':'')+'продає '+nickOf(l.seller),'mu'));
+    if(inside&&l.seller===me)c.append(btn('Зняти з продажу',()=>{db.doc(photoPath(me,l.id)).delete().catch(()=>{});saveMe({listings:arr(mine().listings).filter(x=>x.id!==l.id)})}));
+    else{const done=inside&&orders.some(o=>o.key===key),b=btn(done?'✓ Замовлено':'Купити',need(()=>saveMe({orders:[...arr(mine().orders),{key,seller:l.seller,title:l.title,price:l.price,t:Date.now()}]})),'p');b.disabled=done;c.append(b)}
+    if(inside&&isAdmin)c.append(' ',btn('✕',()=>saveMod({items:[...arr(mod.items),key]})));
+    return c}),q?'Нічого не знайдено.':'Платівок поки немає. Виставте першу!');
+
+  const want=arr(mine().want),have=ranksOf(me);
+  fill($('ranks'),Object.entries(RANKS).map(([k,[icon,name,cost]])=>{const c=el('div',null,'card');c.append(el('h3',icon+' '+name),el('div',cost+' грн','price'));
+    if(inside&&have.includes(k))c.append(el('div','✓ У вас є','mu'));
+    else if(inside&&want.includes(k))c.append(el('div','⏳ Заявку надіслано','mu'),btn('Скасувати',()=>saveMe({want:want.filter(x=>x!==k)})));
+    else c.append(btn('Замовити',need(()=>saveMe({want:[...arr(mine().want),k]})),'p'));
+    return c}),'');
+  const num=String(pay.number||''),ok=luhn(num);$('payBox').hidden=!ok;
+  if(ok){const msg=el('span',null,'mu');$('payBox').replaceChildren(el('h3','💳 Оплата на картку'),el('h2',num.replace(/(\d{4})(?=\d)/g,'$1 ')),el('div',String(pay.name||''),'mu'),btn('Скопіювати номер',()=>navigator.clipboard.writeText(num).then(()=>msg.textContent=' Скопійовано',()=>msg.textContent=' Скопіюйте вручну')),msg)}
+
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  fill(box,Object.entries(chats).filter(([id])=>!hidden(id)).flatMap(([id,c])=>arr(c?.msgs).map(m=>({...m,from:id}))).filter(m=>!arr(mod.msgs).includes(m.from+m.id)).sort((a,b)=>a.t-b.t).map(m=>{
+    const d=el('div',null,'m');d.append(el('b',nickOf(m.from)+': '),el('span',m.text));if(isAdmin)d.append(' ',btn('✕',()=>saveMod({msgs:[...arr(mod.msgs),m.from+m.id]})));return d}),'Напишіть перше повідомлення.');
+  if(atEnd)box.scrollTop=box.scrollHeight;
+
+  const status=(seller,k)=>arr(members[seller]?.sent).includes(k)?'📦 надіслано':arr(members[seller]?.paid).includes(k)?'✓ оплачено':'очікує оплати';
+  fill($('bought'),orders.map(o=>line(el('span',`${o.title} — ${o.price} грн, ${nickOf(o.seller)}`),el('span',members[o.seller]?.contact?'контакт: '+members[o.seller].contact:'напишіть у чат','mu'),el('span',null,'sp'),el('span',status(o.seller,me+o.key),'mu'))),'Покупок ще немає.');
+  const flip=(field,k)=>saveMe({[field]:arr(mine()[field]).includes(k)?mine()[field].filter(x=>x!==k):[...arr(mine()[field]),k]});
+  fill($('sold'),Object.entries(members).flatMap(([buyer,m])=>arr(m?.orders).filter(o=>o.seller===me&&buyer!==me).map(o=>{const k=buyer+o.key;return line(el('span',`${nickOf(buyer)}: ${o.title} — ${o.price} грн`),el('span',null,'sp'),
+    btn(arr(mine().paid).includes(k)?'✓ Оплачено':'Позначити оплаченим',()=>flip('paid',k)),btn(arr(mine().sent).includes(k)?'📦 Надіслано':'Позначити надісланим',()=>flip('sent',k)))})),'Продажів ще немає.');
+
+  const rows=[];
+  for(const [id,m] of Object.entries(members))for(const [k,[,name,cost]] of Object.entries(RANKS)){
+    const has=ranksOf(id).includes(k);if(!has&&!arr(m?.want).includes(k))continue;
+    rows.push(line(el('b',nickOf(id)),el('span',`${name} — ${cost} грн`),el('span',null,'sp'),btn(has?'Забрати':'✓ Оплачено, видати',()=>saveMod({ranks:{...mod.ranks,[id]:has?ranksOf(id).filter(x=>x!==k):[...ranksOf(id),k]}}),has?'s':'p s')));
+  }
+  fill($('rankReq'),rows,'Заявок немає.');
+  fill($('users'),Object.keys(members).map(id=>line(el('b',nickOf(id)),el('span',null,'sp'),id===me&&!hidden(id)?el('span','це ви','mu'):btn(hidden(id)?'Повернути':'Приховати',()=>saveMod({banned:hidden(id)?mod.banned.filter(x=>x!==id):[...arr(mod.banned),id]})))),'Ще нікого.');
+
+  const src=mine().avatar,pic=inside&&isJpeg(src);
+  for(const a of [$('ava'),$('avaBig')]){a.style.backgroundImage=pic?`url("${src}")`:'';a.textContent=pic?'':String(mine().nick||'?').slice(0,1).toUpperCase()}
+}
+
+function offline(){down=true;setOnline();$('status').textContent='⚠ Немає зв’язку з базою сайту. Увійдіть у свій акаунт Claude, відкрийте сайт за посиланням і оновіть сторінку.'}
+(async()=>{
+  const c=window.claude;
+  if(!c?.use)return offline();
+  try{
+    const [d,u,room]=await Promise.all([c.use('db'),c.use('user'),c.use('room')]);
+    const id=u&&await u.id();
+    if(!d||!id)return offline();
+    db=d;me=id;isAdmin=!!await u.canEdit();isDev=!!await u.isOwner();
+    const own=await db.doc('members/'+me).get();if(own.exists)members[me]={...own.data()};
+    const a=(await db.doc(`data/users/${me}/auth`).get()).data();auth=a?.hash?{...a}:null;
+    const sub=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(Object.fromEntries(s.docs.map(x=>[x.id,x.data()])));render()},()=>{$('status').textContent='⚠ Зв’язок із базою втрачено. Оновіть сторінку.'});
+    sub('members',v=>members={...v,...(members[me]&&(pending||!v[me])?{[me]:members[me]}:{})});
+    sub('chat',v=>chats={...v,...(chats[me]&&(pending||!v[me])?{[me]:chats[me]}:{})});
+    sub('mod',v=>mod={...(v.state||{})});
+    sub('pay',v=>pay={...(v.card||{})});
+    room?.onPeers(ch=>{peers=new Set(ch.peers.filter(p=>p.kind==='viewer').map(p=>p.by||p.peer)).size||1;setOnline()});
+    if(mine().nick)$('nick').value=mine().nick;
+    $('enter').disabled=false;passState();render();
+  }catch(e){db=null;offline()}
+})();
+
+/* music: an original synth beat, or the listener's own file (played only on their device) */
+document.querySelector('header .row').insertAdjacentHTML('beforeend','<button class="s" type="button" id="musicBtn" aria-expanded="false">🎵 Музика</button>');
+document.querySelector('#nav').insertAdjacentHTML('beforebegin',`<div class="card" id="player" hidden style="margin:10px 0 0"><div class="row"><button class="p" type="button" id="beat">▶ Біт CPM GOLD</button><label class="mu">Гучність <input id="vol" type="range" min="0" max="100" value="50" style="width:120px;margin:0;vertical-align:middle"></label></div>
+<label class="mu" for="own">Свій трек із телефона (чуєте тільки ви)</label><input id="own" type="file" accept="audio/*"><audio id="ownAudio" controls loop hidden style="width:100%"></audio>
+<div class="mu">Офіційно послухати: <a style="color:#F5D76E" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=MiyaGi">MiyaGi</a> · <a style="color:#F5D76E" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Freeman+MiyaGi">Freeman</a></div></div>`);
+let ac=null,master=null,timer=null,step=0,when=0,noise=null;
+const volume=()=>+$('vol').value/100;
+function tone(f,t,len,type,gain,to){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(master);o.start(t);o.stop(t+len+.05);
+}
+function hit(t,len,gain,freq){
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='highpass';f.frequency.value=freq;
+  g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);n.connect(f).connect(g).connect(master);n.start(t);n.stop(t+len);
+}
+const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,196,246.94]];
+function schedule(){
+  const eighth=60/82/2;
+  if(when<ac.currentTime)when=ac.currentTime+.05;
+  while(when<ac.currentTime+.3){
+    const i=step%8,ch=CHORDS[Math.floor(step/8)%4];
+    if(i===0)ch.forEach(f=>tone(f,when,eighth*7.5,'triangle',.09));
+    if(i===0||i===5)tone(130,when,.35,'sine',.7,45);
+    if(i===2||i===6)hit(when,.18,.25,1500);
+    hit(when,.04,i%2?.07:.12,7000);
+    if(i===0||i===3||i===5)tone(ch[0]/2,when,eighth*1.6,'sine',.28);
+    if(i===4||i===7)tone(ch[(step*3)%3]*2,when,eighth*1.5,'sine',.07);
+    step++;when+=eighth;
+  }
+}
+function stopBeat(){clearInterval(timer);timer=null;if(master){master.disconnect();master=null}$('beat').textContent='▶ Біт CPM GOLD'}
+$('musicBtn').onclick=()=>{$('player').hidden=!$('player').hidden;$('musicBtn').setAttribute('aria-expanded',!$('player').hidden)};
+$('beat').onclick=()=>{
+  if(timer)return stopBeat();
+  $('ownAudio').pause();
+  ac=ac||new AudioContext();ac.resume();
+  if(!noise){noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  master=ac.createGain();master.gain.value=volume();master.connect(ac.destination);step=0;when=0;schedule();timer=setInterval(schedule,100);$('beat').textContent='⏸ Зупинити';
+};
+$('vol').oninput=()=>{if(master)master.gain.value=volume();$('ownAudio').volume=volume()};
+$('own').onchange=e=>{const f=e.target.files[0];if(!f)return;stopBeat();const a=$('ownAudio');if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(f);a.volume=volume();a.hidden=false;a.play().catch(()=>{})};
+$('ownAudio').onplay=stopBeat;
+
+/* golden cursor trail, button sounds, page transition */
+{
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let last=0;
+  const spark=e=>{const now=performance.now();if(calm||now-last<35)return;last=now;const d=el('div',null,'spark');d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.append(d);setTimeout(()=>d.remove(),600)};
+  addEventListener('pointermove',spark,{passive:true});
+  addEventListener('pointerdown',e=>{last=0;spark(e)},{passive:true});
+
+  let sound=true;try{sound=localStorage.getItem('cpm-sound')!=='off'}catch(e){}
+  document.querySelector('header .row').insertAdjacentHTML('beforeend','<button class="s" type="button" id="soundBtn"></button>');
+  const label=()=>{$('soundBtn').textContent=sound?'🔊 Звуки':'🔇 Звуки';$('soundBtn').setAttribute('aria-pressed',sound)};
+  let fx=null;
+  const click=()=>{
+    if(!sound)return;
+    try{fx=fx||new AudioContext();fx.resume();
+      const t=fx.currentTime,o=fx.createOscillator(),g=fx.createGain();o.type='sine';o.frequency.setValueAtTime(1100,t);o.frequency.exponentialRampToValueAtTime(620,t+.07);
+      g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(fx.destination);o.start(t);o.stop(t+.1)}catch(e){}
+  };
+  $('soundBtn').onclick=()=>{sound=!sound;label();try{localStorage.setItem('cpm-sound',sound?'on':'off')}catch(e){}};
+  addEventListener('click',e=>{if(e.target.closest?.('button'))setTimeout(click)},true);
+  label();
+
+}
+/* snow */
+const cv=$('snow'),cx=cv.getContext('2d');
+let snowing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const flakes=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0005+Math.random()*.0012,p:Math.random()*6}));
+function frame(t){
+  if(cv.width!==innerWidth||cv.height!==innerHeight){cv.width=innerWidth;cv.height=innerHeight}
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(snowing){cx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){f.y=(f.y+f.v*(f.r/2))%1;cx.beginPath();cx.arc(f.x*cv.width+Math.sin(t/900+f.p)*12,f.y*cv.height,f.r,0,7);cx.fill()}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('snowBtn').onclick=()=>snowing=!snowing;
+
+</script>
+</body>
+</html>
